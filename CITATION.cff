@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Short answers to questions about domination in graphs and tournaments"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  This repository has a paper that answers questions from five papers on domination in graphs, digraphs and
+  tournaments, among them the question of Reid, McRae, Hedetniemi and Hedetniemi whether the upper domination
+  number of a tournament can be larger than its largest transitive subtournament. It also has three programs that
+  check the examples and the statements on small cases. Not peer reviewed. The programs are under the MIT License.
+  The paper and the text are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - domination
+  - unfolding graph
+  - limited packing
+  - efficient domination
+  - broadcast domination
+  - tournament

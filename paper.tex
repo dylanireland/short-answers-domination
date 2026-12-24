@@ -1,0 +1,808 @@
+% Short answers to questions about domination in graphs and tournaments. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Short answers to questions about domination in graphs and tournaments}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.1in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\pack}{L_2^t}
+\newcommand{\dom}{\gamma_2^t}
+\newcommand{\TR}{\operatorname{TR}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ir}{\operatorname{ir}}
+\newcommand{\QR}{\mathrm{QR}}
+\newcommand{\file}[1]{\texttt{#1}}
+\tikzset{num/.style={circle,draw,fill=white,minimum size=15pt,inner sep=0pt,font=\small}}
+
+\title[Short answers to questions about domination]{Short answers to questions about domination in graphs and tournaments}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C69, 05C20, 05C12}
+\keywords{domination, unfolding graph, limited packing, efficient domination, broadcast domination, tournament, upper domination number, transitive subtournament}
+
+\begin{document}
+
+\begin{abstract}
+We answer questions from five papers on domination in graphs, digraphs and tournaments. (1) An unfolding graph need not be
+strong unfolding. The smallest connected example has six vertices. This is Problem 1 of Kratochv\'il, Manuel, Miller and
+Proskurowski. (2) The total 2-limited packing number of a digraph can be larger than its total 2-domination number, as asked
+by Mojdeh and Samadi. It is at most $4/3$ of it, and this factor is best possible. (3) For $1\le j\le k\le j(1+d)$ and
+$d\ge1$ there is a graph with minimum degree $d$ that has an efficient $(j,k)$-dominating function but no efficient
+$(j-1,k)$-dominating function, and all inequalities between the $(j,k)$-domination numbers can be strict. This answers two
+questions of Klostermeyer, MacGillivray, Mohammadian Semnani and Piri. (4) Deleting an edge increases the broadcast
+domination number $b$ of a graph by at most $\max\{1,b-1\}$, and this is sharp for every $b$. This and the bound for added
+edges answer a question of Sen and Kola. (5) Reid, McRae, S. M. Hedetniemi and S. T. Hedetniemi asked whether the upper
+domination number of a tournament can be larger than its largest transitive subtournament. For tournaments with $n$ vertices
+this happens if and only if $n\ge14$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+This paper collects short answers to questions from five papers on domination in graphs, digraphs and tournaments. The
+questions are independent of each other. Every section can be read alone. It contains the definitions, the question and a
+complete proof. Table~\ref{tab:overview} gives an overview.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{\quad}l@{}}
+\toprule
+Section & Source & Question & Answer\\
+\midrule
+\ref{sec:unfolding} & Kratochv\'il, Manuel, Miller, & Is every unfolding graph & No. Connected examples\\
+ & Proskurowski \cite{KMMP}, & strong unfolding? & have at least $6$ vertices.\\
+ & Problem 1 & & \\
+\addlinespace
+\ref{sec:packing} & Mojdeh, Samadi \cite{MS}, & Is the total $2$-limited packing & No, but it is at most\\
+ & Problem 1 & number at most the total & $4/3$ of it. Examples have\\
+ & & $2$-domination number? & at least $5$ vertices.\\
+\addlinespace
+\ref{sec:efficient} & Klostermeyer and others \cite{KMSP}, & Can all inequalities between & Yes (easy).\\
+ & Question 1.2 & the numbers $\gamma_{(j,l)}$ be strict? & \\
+ & Question 2.2 & Can a graph be efficient for $(j,k)$ & Yes, in all possible\\
+ & & but not for $(j-1,k)$? & cases.\\
+\addlinespace
+\ref{sec:broadcast} & Sen, Kola \cite{SK}, & How much can one edge change the & Sharp bounds in terms\\
+ & Problem 1 & broadcast domination number? & of this number.\\
+\addlinespace
+\ref{sec:tournaments} & Reid and others \cite{RMHH}, & Is there a tournament with & Yes, with $n$ vertices if\\
+ & Problem 8 & $\TR(T)<\Gamma(T)$? & and only if $n\ge14$.\\
+ & Problems 6 and 7 & Can $\tr(T)-\gamma(T)$, $\TR(T)-\tr(T)$ & Yes (easy).\\
+ & & be arbitrarily large? & \\
+ & Problem 4, first half & Least order with $\ir(T)=4$? & $19$ (contained in \cite{RMHH}).\\
+\bottomrule
+\end{tabular}
+\caption{The questions and the answers.}
+\label{tab:overview}
+\end{table}
+
+Most of these questions fall to a small example. The answers to Question 1.2 of \cite{KMSP} and to Problems 6 and 7 of
+\cite{RMHH} are easy, and the first half of Problem 4 follows from two statements in \cite{RMHH} itself. We include them for
+completeness. The result with the most substance is Theorem~\ref{thm:tournaments} on tournaments. The proof that $14$
+vertices are needed is a counting argument with $20$ triples.
+
+We state the questions in our own notation and mostly in our own words, with their numbers and pages in the sources. All
+graphs and digraphs are finite, and $N[v]$ is the closed neighborhood of a vertex $v$ of a graph, that is, $v$ together with
+its neighbors. No proof uses a computer. Section~\ref{sec:programs} lists the few statements that rest on a computation, and
+Section~\ref{sec:open} says what stays open.
+
+\section{Unfolding graphs}\label{sec:unfolding}
+
+\subsection*{The question}
+Let $G$ be a graph and $k\ge1$. A set $C$ of vertices is \emph{$k$-fold dominating} if $|N[v]\cap C|\ge k$ for every vertex
+$v$. For $k=1$ these are the dominating sets. The union of $k$ disjoint dominating sets is $k$-fold dominating, but a
+$k$-fold dominating set need not be such a union: the four vertices of a cycle $C_4$ form a $3$-fold dominating set, and
+every dominating set of $C_4$ has at least two elements. Kratochv\'il, Manuel, Miller and Proskurowski \cite{KMMP} call $G$
+\emph{unfolding} if for every $k\ge1$ every $k$-fold dominating set of $G$ can be partitioned into $k$ dominating sets. The
+second notion allows repetitions. Let $x$ be a vector that assigns a nonnegative integer $x(v)$ to every vertex $v$, and let
+$x(N)=\sum_{v\in N}x(v)$ for a set $N$ of vertices. The graph $G$ is \emph{strong unfolding} if for every $k\ge1$ and every
+$x$ with
+\begin{equation}\label{eq:fold}
+  x(N[v])\ge k\qquad\text{for all vertices $v$}
+\end{equation}
+there are $k$ dominating sets, not necessarily different, such that every vertex $v$ lies in at most $x(v)$ of them. For
+vectors with entries $0$ and $1$ this is the condition for unfolding graphs, because superfluous vertices can be added to one
+of the dominating sets. So strong unfolding graphs are unfolding. Problem 1 of \cite[p.~284]{KMMP} reads:
+\begin{quote}
+\emph{Does unfolding imply strong unfolding?}
+\end{quote}
+The answer is no.
+
+\begin{theorem}\label{thm:plus}
+Let $F$ be a graph that is not strong unfolding. Let $F^+$ be the graph that is obtained from $F$ by adding a vertex $y$ that
+is joined to all vertices of $F$ and a vertex $w$ that is joined only to $y$. Then $F^+$ is unfolding, but not strong
+unfolding.
+\end{theorem}
+
+For example, the cycle $C_4$ is not unfolding, hence not strong unfolding. So the graph $C_4^+$ with six vertices in
+Figure~\ref{fig:unfolding} is unfolding but not strong unfolding. The numbers in the figure show this directly. Every closed
+neighborhood has weight at least $3$. Since $y$ has the multiplicity $0$, three dominating sets as in the definition would
+need at least two vertices on the cycle each, but there are only four.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw (-1.7,-1.4) -- (1.7,-1.4) -- (1.7,1.4) -- (-1.7,1.4) -- (-1.7,-1.4);
+\draw (-1.7,-1.4) -- (1.7,1.4);
+\draw (-1.7,1.4) -- (1.7,-1.4);
+\draw (0,0) -- (0,0.9);
+\node[num] at (-1.7,1.4) {$1$};
+\node[num] at (1.7,1.4) {$1$};
+\node[num] at (1.7,-1.4) {$1$};
+\node[num] at (-1.7,-1.4) {$1$};
+\node[num] at (0,0) {$0$};
+\node[num] at (0,0.9) {$3$};
+\node at (0.6,0) {$y$};
+\node at (0.52,0.95) {$w$};
+\end{tikzpicture}
+\caption{The graph $C_4^+$ with the multiplicities $x(v)$ for $k=3$.}
+\label{fig:unfolding}
+\end{figure}
+
+\begin{proof}
+Let $C$ be a $k$-fold dominating set of $F^+$. Since $N[w]=\{y,w\}$, we have $k\le2$, and for $k=1$ there is nothing to show.
+Let $k=2$. Then $y,w\in C$. Let $v$ be a vertex of $F$. The set $N[v]$ contains at least two elements of $C$. One of them is
+$y$, and $w$ is not in $N[v]$, so there is one in $F$. Hence $C\setminus\{y\}$ dominates all vertices of $F$. It also
+dominates $y$ and $w$, because it contains $w$. The set $\{y\}$ is dominating as well. So $C$ is the union of two disjoint
+dominating sets, and $F^+$ is unfolding.
+
+There are a number $k$ and a vector $x$ on $F$ that satisfy \eqref{eq:fold}, but for which there are no $k$ dominating sets
+of $F$ as in the definition. We put $x(y)=0$ and $x(w)=k$. Then \eqref{eq:fold} holds in $F^+$. Suppose that there are $k$
+dominating sets of $F^+$ such that every vertex $v$ lies in at most $x(v)$ of them. None of them contains $y$, so in each of
+them the vertices of $F$ are dominated by vertices of $F$. We remove $w$ and get $k$ dominating sets of $F$, a contradiction.
+So $F^+$ is not strong unfolding.
+\end{proof}
+
+If the graph need not be connected, there is an even simpler example: a cycle $C_4$ and an isolated vertex $w$. It is
+unfolding, because $N[w]=\{w\}$ leaves only $k=1$. With multiplicity $1$ on the cycle and $x(w)=3$ we see that it is not
+strong unfolding. A computer search shows that this is the only example with at most five vertices, and that $C_4^+$ is the
+only connected example with at most six vertices.
+
+\begin{remark}\label{rem:hereditary}
+Problem $1'$ of \cite{KMMP} asks whether the implication is true for graphs all of whose induced subgraphs are unfolding.
+This stays open. A complete search found no counterexample with at most nine vertices. In the language of clutters, strong
+unfolding means that the family of the minimal dominating sets of $G$ has the max-flow min-cut property, and for unfolding
+graphs the same min-max equality is required only for the weights $0$ and $1$. According to the replication conjecture of
+Conforti and Cornu\'ejols (see \cite{AS}) the weights $0$, $1$ and $\infty$ are enough for every clutter. In the proof above
+the multiplicity $x(w)=k$ plays the role of the weight $\infty$.
+\end{remark}
+
+\section{Total 2-limited packings in digraphs}\label{sec:packing}
+
+\subsection*{The question}
+In this section a digraph has no loops and no parallel arcs, but there may be arcs in both directions between two vertices.
+We write $u\to v$ for an arc from $u$ to $v$, and then $u$ is an in-neighbor of $v$ and $v$ is an out-neighbor of $u$. Two
+vertices are \emph{adjacent} if there is an arc between them, in one or both directions. Let $D$ be a digraph without
+isolated vertices. A set $S$ of vertices is a \emph{total $2$-dominating set} if every vertex outside $S$ has at least two
+in-neighbors in $S$ and every vertex in $S$ is adjacent to a vertex in $S$. A set $B$ of vertices is a \emph{total
+$2$-limited packing} if every vertex outside $B$ has at most two out-neighbors in $B$ and every vertex in $B$ is adjacent to
+at most one vertex in $B$. Let $\dom(D)$ be the least size of a total $2$-dominating set and $\pack(D)$ the largest size of a
+total $2$-limited packing. Mojdeh and Samadi introduced these two numbers and proved that $\pack(D)\le\dom(D)$ if the
+underlying graph of $D$ is a tree \cite[Theorem 6]{MS}. Problem 1 of \cite[p.~604]{MS} asks whether this inequality holds for
+every digraph without isolated vertices. It does not, but a weaker one does.
+
+\begin{theorem}\label{thm:packing}
+\begin{enumerate}
+\item[(a)] Every digraph $D$ without isolated vertices satisfies $\pack(D)\le\frac43\,\dom(D)$.
+\item[(b)] For every $t\ge1$ there is a connected digraph with $5t$ vertices, $\dom(D)=3t$ and $\pack(D)=4t$.
+\end{enumerate}
+\end{theorem}
+
+For $t=1$ we get the digraph on the left of Figure~\ref{fig:packing}, two transitive triangles with a common vertex. The set
+$\{z,y_1,y_2\}$ is total $2$-dominating, and $\{x_1,x_2,y_1,y_2\}$ is a total $2$-limited packing.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,scale=1]
+\node[num] (y1) at (-1.8,0.9) {$y_1$};
+\node[num] (x1) at (-1.8,-0.9) {$x_1$};
+\node[num] (z) at (0,0) {$z$};
+\node[num] (y2) at (1.8,0.9) {$y_2$};
+\node[num] (x2) at (1.8,-0.9) {$x_2$};
+\draw[->] (y1) -- (z);
+\draw[->] (y2) -- (z);
+\draw[->] (z) -- (x1);
+\draw[->] (z) -- (x2);
+\draw[->] (y1) -- (x1);
+\draw[->] (y2) -- (x2);
+\node[num] (u) at (4.5,0.7) {$u$};
+\node[num] (v) at (8.7,0.7) {$v$};
+\draw[->] (u) -- (v);
+\node at (6.6,0) {is replaced by};
+\node[num] (uu) at (4.5,-0.7) {$u$};
+\node[num] (xx) at (5.9,-0.7) {$x$};
+\node[num] (yy) at (7.3,-0.7) {$y$};
+\node[num] (vv) at (8.7,-0.7) {$v$};
+\draw[->] (uu) -- (xx);
+\draw[->] (yy) -- (xx);
+\draw[->] (yy) -- (vv);
+\end{tikzpicture}
+\caption{Left: a digraph with $\pack=4$ and $\dom=3$. Right: the construction in the proof of Theorem~\ref{thm:packing}(b).}
+\label{fig:packing}
+\end{figure}
+
+\begin{proof}
+(a) Let $S$ be a total $2$-dominating set and $B$ a total $2$-limited packing. We divide the vertices in these sets into
+$S_1=S\setminus B$, $S_2=S\cap B$ and $X=B\setminus S$. A vertex $x\in X$ is not in $S$, so it has at least two in-neighbors
+in $S$. At most one of them is in $S_2$, because $x\in B$ is adjacent to at most one vertex in $B$. Let $X_1$ be the set of
+all $x\in X$ with an in-neighbor in $S_2$. Then every $x\in X_1$ has at least one in-neighbor in $S_1$, and every $x\in
+X\setminus X_1$ has at least two. A vertex in $S_1$ is not in $B$ and has at most two out-neighbors in $B$. We count the arcs
+from $S_1$ to $X$ and get
+\begin{equation}\label{eq:arcs}
+  |X_1|+2\,|X\setminus X_1|\le2\,|S_1| .
+\end{equation}
+The in-neighbors in $S_2$ of different $x\in X_1$ are different, because a vertex in $S_2\subseteq B$ is adjacent to at most
+one vertex in $B$. So $|X_1|\le|S_2|$. By \eqref{eq:arcs} we also have $|X_1|\le2|S_1|$. Hence $3|X_1|\le2|S_1|+2|S_2|=2|S|$,
+and with \eqref{eq:arcs} we get
+\[
+  |B|=|S_2|+|X_1|+|X\setminus X_1|\le|S_2|+|S_1|+\tfrac12|X_1|\le|S|+\tfrac13|S| .
+\]
+
+(b) Let $H$ be a connected digraph with $t$ vertices in which every vertex has out-degree $2$ and in-degree at least $1$.
+Here we allow loops and parallel arcs. For example, let $H$ have the vertices $1,\dots,t$ and two parallel arcs from every
+vertex to the next one in cyclic order. We replace every arc $u\to v$ of $H$ by a path $u\to x\leftarrow y\to v$ with two new
+vertices $x$ and $y$. The new digraph $D$ is connected and has $t+2\cdot2t=5t$ vertices. Let $S$ consist of the vertices of
+$H$ and of all vertices $y$. Every vertex $x$ has two in-neighbors in $S$, namely $u$ and $y$. Every $y$ is adjacent to a
+vertex of $H$, and every vertex of $H$ is adjacent to some $y$, because its in-degree in $H$ is not $0$. So $S$ is a total
+$2$-dominating set, and $\dom(D)\le3t$. Let $B$ consist of all vertices $x$ and $y$. The only neighbor of $x$ in $B$ is $y$,
+and vice versa. A vertex $u$ of $H$ has exactly two out-neighbors in $B$, namely the vertices $x$ on the two arcs that begin
+in $u$. So $B$ is a total $2$-limited packing, and $\pack(D)\ge4t$. With (a) we get $4t\le\pack(D)\le\frac43\dom(D)\le4t$.
+Thus $\pack(D)=4t$ and $\dom(D)=3t$.
+\end{proof}
+
+The digraph on the left of Figure~\ref{fig:packing} belongs to the digraph $H$ with one vertex and two loops. It is a
+smallest example: if $|B|>|S|$ in the proof of (a), then $|X_1|\ge2$, hence $|S_2|\ge2$ and $|S_1|\ge1$, and these are at
+least five vertices. If the underlying graph of $H$ has girth $g$, then the underlying graph of $D$ has girth $3g$. So the
+inequality $\pack(D)\le\dom(D)$, which is true for trees, fails for digraphs of arbitrarily large girth: let $H$ be a
+$4$-regular graph of large girth that is directed along Eulerian tours.
+
+\section{Efficient \texorpdfstring{$(j,k)$}{(j,k)}-dominating functions}\label{sec:efficient}
+
+\subsection*{The questions}
+Let $j$ and $k$ be positive integers. For a function $f$ on the vertices of a graph $G$ and a set $X$ of vertices let
+$f(X)=\sum_{v\in X}f(v)$. A \emph{$(j,k)$-dominating function} of $G$ is a function $f$ with values in $\{0,1,\dots,j\}$ such
+that $f(N[v])\ge k$ for every vertex $v$. It is \emph{efficient} if $f(N[v])=k$ for every $v$. Let $\gamma_{(j,k)}(G)$ be the
+least weight $f(V(G))$ of a $(j,k)$-dominating function. These notions are due to Rubalcaba and Slater \cite{RS}.
+Klostermeyer, MacGillivray, Mohammadian Semnani and Piri \cite{KMSP} studied them further. A graph with minimum degree $d$
+has a $(j,k)$-dominating function if and only if $k\le j(1+d)$ \cite[Proposition 1.1]{KMSP}.
+
+We write the numbers $\gamma_{(j,l)}(G)$ into an array with rows $j$ and columns $l$. In every row the entries do not
+decrease from left to right, as far as they exist. In every column they do not increase from top to bottom, and in column $l$
+they are constant from row $l$ on. Question 1.2 of \cite[p.~119]{KMSP} asks whether for every $k\ge2$ there is a graph $G_k$
+with minimum degree $k$ for which all these inequalities are strict in the rows $1,\dots,k-1$ and in the columns $2,\dots,k$.
+In column $l$ this can only refer to the rows $1,\dots,l$. Question 2.2 of \cite[p.~120]{KMSP} asks whether for every pair
+$(j,k)$ with $k/(1+\delta)<j\le k$ there is a graph that has an efficient $(j,k)$-dominating function but no efficient
+$(j-1,k)$-dominating function. Here $\delta$ is the minimum degree.
+
+\subsection*{The array}
+The first question has an easy answer.
+
+\begin{proposition}\label{prop:array}
+Let $k\ge2$, and let $G_k$ consist of two complete graphs with $k+1$ vertices that have exactly one vertex in common. Then
+$G_k$ has minimum degree $k$, and
+\[
+  \gamma_{(j,l)}(G_k)=l\quad\text{for }1\le l\le j,\qquad\quad\gamma_{(j,l)}(G_k)=2l-j\quad\text{for }j\le l\le j(k+1).
+\]
+\end{proposition}
+
+So all inequalities are strict in every row, and in column $l$ they are strict from the first entry that exists down to row
+$l$.
+
+\begin{proof}
+Let $v$ be the common vertex, and let $A$ and $B$ be the sets of the other vertices of the two complete graphs. A function
+$f$ with values in $\{0,\dots,j\}$ is $(j,l)$-dominating if and only if $f(v)+f(A)\ge l$ and $f(v)+f(B)\ge l$. If $l\le j$,
+the weight is therefore at least $l$, and $f(v)=l$ is enough. If $l\ge j$, the weight is at least $2l-f(v)\ge2l-j$. Equality
+is possible with $f(v)=j$ and $f(A)=f(B)=l-j$, because $l-j\le jk$.
+\end{proof}
+
+\subsection*{Efficient functions}
+
+\begin{theorem}\label{thm:efficient}
+Let $j$, $k$ and $d$ be integers with $d\ge1$ and $1\le j\le k\le j(1+d)$. There is a connected graph with minimum degree $d$
+that has an efficient $(j,k)$-dominating function and has no efficient $(i,k)$-dominating function for any $i<j$.
+\end{theorem}
+
+Since $k\le j(1+d)$ is necessary, this covers all possible cases with $d\ge1$. So the answer to Question 2.2 is yes, whether
+we think of $\delta$ as given or not. If $(j-1)(1+d)<k$, the theorem is trivial: a complete graph with $d+1$ vertices has an
+efficient $(j,k)$-dominating function, and there is no $(j-1,k)$-dominating function at all. Figure~\ref{fig:efficient} shows
+an example with $(j-1)(1+d)=k$.
+
+\begin{proof}
+Let $N=\max\{k,d\}$. We take three disjoint complete graphs with the vertex sets
+\[
+  Y=\{y_0,\dots,y_N\},\qquad V=\{v_0,\dots,v_d\},\qquad Z=A\cup\{c_J: J\subseteq\{1,\dots,k\},\ |J|=j\}.
+\]
+Here $A$ is a nonempty set that is so large that $|Z|\ge d$. Every vertex in $A$ is joined to $y_1,\dots,y_k$. The vertex
+$c_J$ is joined to $v_0$ and to the $k-j$ vertices $y_m$ with $m\in\{1,\dots,k\}\setminus J$. There are no other edges. The
+graph is connected. The vertices in $Y$ have degree at least $N\ge d$, those in $V$ have degree at least $d$, and $v_1$ has
+degree $d$. A vertex in $Z$ has $|Z|-1$ neighbors in $Z$ and at least one more. So the minimum degree is $d$.
+
+Let $f$ be an efficient $(i,k)$-dominating function for some $i$. We show that $f(v_0)=j$. This implies $i\ge j$. The closed
+neighborhoods of $y_0$ and $v_1$ are $Y$ and $V$. So $f(Y)=f(V)=k$. For $1\le m\le k$ the closed neighborhood of $y_m$
+consists of $Y$ and of vertices in $Z$, and its weight is also $k$. So $f$ is $0$ on these vertices in $Z$. In the same way
+$f$ is $0$ on the neighbors of $v_0$ in $Z$. Every vertex in $Z$ is adjacent to one of the vertices $y_1,\dots,y_k,v_0$.
+Hence $f=0$ on $Z$, and the closed neighborhoods of the vertices in $Z$ give
+\begin{equation}\label{eq:values}
+  \sum_{m=1}^kf(y_m)=k,\qquad f(v_0)+\sum_{m\notin J}f(y_m)=k\quad\text{for all }J .
+\end{equation}
+So $f(v_0)=\sum_{m\in J}f(y_m)$ for every $J$. If $j=k$, this is $f(v_0)=k=j$. If $j<k$ and $m\ne m'$, we can choose $J$ with
+$m\in J$ and $m'\notin J$. Replacing $m$ by $m'$ in $J$ does not change the sum, so $f(y_m)=f(y_{m'})$. Thus all numbers
+$f(y_1),\dots,f(y_k)$ are equal. By \eqref{eq:values} they are $1$, and $f(v_0)=j$.
+
+Conversely, let $f$ be $1$ on $y_1,\dots,y_k$ and $j$ on $v_0$. On the other vertices of $Y$ and on $Z$ let $f$ be $0$, and
+on $v_1,\dots,v_d$ let it have any values in $\{0,\dots,j\}$ with sum $k-j$. This is possible because $0\le k-j\le dj$. Then
+$f(Y)=f(V)=k$, a vertex in $A$ has the sum $k\cdot1$ over its closed neighborhood, and $c_J$ has the sum $j+(k-j)$. So $f$ is
+an efficient $(j,k)$-dominating function.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+\draw (0,0) -- (-1,1) -- (-1,-1) -- (0,0);
+\draw (0,0) -- (-2,0);
+\draw (-1,1) -- (-2,0) -- (-1,-1);
+\draw (0,0) -- (1,1) -- (1,-1) -- (0,0);
+\draw (0,0) -- (2,0);
+\draw (1,1) -- (2,0) -- (1,-1);
+\fill (0,0) circle (2.2pt);
+\fill (-1,1) circle (2.2pt);
+\fill (-2,0) circle (2.2pt);
+\fill (-1,-1) circle (2.2pt);
+\fill (1,1) circle (2.2pt);
+\fill (2,0) circle (2.2pt);
+\fill (1,-1) circle (2.2pt);
+\node at (0,0.4) {$v$};
+\draw[rounded corners,dashed] (4.4,-2.1) rectangle (5.6,2.1);
+\draw[rounded corners,dashed] (7.4,-2.1) rectangle (8.9,2.1);
+\draw[rounded corners,dashed] (10.7,-1.2) rectangle (12.1,2.1);
+\draw (5.2,1.6) -- (7.8,1.6);
+\draw (5.2,0.6) -- (7.8,0.6);
+\draw (5.2,-0.4) -- (7.8,-0.4);
+\draw (7.8,-1.6) -- (5.2,1.6);
+\draw (7.8,-1.6) -- (5.2,0.6);
+\draw (7.8,-1.6) -- (5.2,-0.4);
+\draw (7.8,1.6) -- (11.1,1.6);
+\draw (7.8,0.6) -- (11.1,1.6);
+\draw (7.8,-0.4) -- (11.1,1.6);
+\node[num] at (5.2,1.6) {$1$};
+\node[num] at (5.2,0.6) {$1$};
+\node[num] at (5.2,-0.4) {$1$};
+\node[num] at (5.2,-1.6) {$0$};
+\node at (4.7,1.6) {$y_3$};
+\node at (4.7,0.6) {$y_2$};
+\node at (4.7,-0.4) {$y_1$};
+\node at (4.7,-1.6) {$y_0$};
+\node[num] at (7.8,1.6) {$0$};
+\node[num] at (7.8,0.6) {$0$};
+\node[num] at (7.8,-0.4) {$0$};
+\node[num] at (7.8,-1.6) {$0$};
+\node at (8.45,1.85) {$c_{12}$};
+\node at (8.45,0.45) {$c_{13}$};
+\node at (8.45,-0.6) {$c_{23}$};
+\node at (8.35,-1.6) {$a$};
+\node[num] at (11.1,1.6) {$2$};
+\node[num] at (11.1,0.4) {$1$};
+\node[num] at (11.1,-0.7) {$0$};
+\node at (11.65,1.6) {$v_0$};
+\node at (11.65,0.4) {$v_1$};
+\node at (11.65,-0.7) {$v_2$};
+\node at (5,2.45) {$Y$};
+\node at (8.15,2.45) {$Z$};
+\node at (11.4,2.45) {$V$};
+\end{tikzpicture}
+\caption{Left: the graph $G_3$ of Proposition~\ref{prop:array}. Right: the graph of Theorem~\ref{thm:efficient} for $j=2$, $k=3$,
+$d=2$ with an efficient $(2,3)$-dominating function. The vertices in each dashed box form a complete graph.}
+\label{fig:efficient}
+\end{figure}
+
+\section{Broadcast domination: the effect of one edge}\label{sec:broadcast}
+
+\subsection*{The question}
+A \emph{broadcast} on a graph $G$ is a function $f$ that assigns a nonnegative integer to every vertex. A vertex $w$
+\emph{hears} $x$ if $f(x)\ge1$ and $d(x,w)\le f(x)$, where $d$ is the distance. The broadcast is \emph{dominating} if every
+vertex hears some vertex. The \emph{broadcast domination number} $\gamma_b(G)$ is the least weight $\sum_xf(x)$ of a
+dominating broadcast. (In \cite{SK} the value $f(x)$ is at most the eccentricity of $x$. This gives the same number, if one
+agrees that an isolated vertex contributes $1$.) Deleting an edge does not decrease $\gamma_b$. It is well known that the
+domination number increases by at most $1$ if an edge is deleted. Sen and Kola note that this is not so for $\gamma_b$, and
+Problem 1 of \cite[p.~1510]{SK} asks for the largest possible change of $\gamma_b$ when an edge is deleted and when an edge
+is added. We answer this in terms of $\gamma_b$ itself.
+
+\begin{theorem}\label{thm:broadcast}
+\begin{enumerate}
+\item[(a)] Let $e$ be an edge of a graph $G$, and let $b=\gamma_b(G)$. Then $\gamma_b(G-e)-b\le\max\{1,b-1\}$. For every
+$b\ge1$ equality holds for some connected graph $G$ and an edge $e$ such that $G-e$ is connected.
+\item[(b)] Let $x$ and $v$ be two nonadjacent vertices of a graph $G$ with $c=\gamma_b(G)\ge2$. Then
+$c-\gamma_b(G+xv)\le\max\{1,\lfloor(c-1)/2\rfloor\}$. For every $c\ge2$ equality holds for some connected graph $G$.
+\end{enumerate}
+\end{theorem}
+
+So a single edge can almost double the broadcast domination number.
+
+\begin{proof}[Proof of the bounds]
+(a) Let $e=uv$, and let $f$ be a dominating broadcast of $G$ with weight $b$. Let $d$ be the distance in $G$. If a vertex $w$
+hears $x$ in $G$ but not in $G-e$, we say that $x$ \emph{loses} $w$. Then every shortest path from $x$ to $w$ in $G$ contains
+$e$. If it runs through $e$ from $u$ to $v$, then $d(x,v)=d(x,u)+1$. So the direction depends only on $x$. Let $p$ be the
+maximum of $f(x)-d(x,u)$ over all $x$ that lose a vertex in the direction from $u$ to $v$, and let $p=0$ if there is no such
+$x$. Let $q$ be the maximum of $f(x)-d(x,v)$ over all $x$ that lose a vertex in the direction from $v$ to $u$, and again $0$
+if there is no such $x$. By symmetry we may assume that $p\ge q$. If $p=0$, then nothing is lost, and $f$ is a dominating
+broadcast of $G-e$. Let $p\ge1$.
+
+If $x$ loses $w$ in the direction from $u$ to $v$, then $d(x,u)+1+d(v,w)\le f(x)$, and the part of the shortest path that
+leads from $v$ to $w$ does not use $e$. So in $G-e$ the distance from $v$ to $w$ is at most $p-1$. In the same way, the
+vertices that are lost in the other direction have in $G-e$ distance at most $q-1$ from $u$. On the other hand, let $x$ be a
+vertex for which the maximum $p$ is attained. No shortest path from $x$ to $u$ uses $e$, because $v$ is farther away from $x$
+than $u$. So every vertex whose distance from $u$ in $G-e$ is at most $p$ still hears $x$ in $G-e$. This settles the vertices
+that are lost in the direction from $v$ to $u$, since $q-1<p$. For the others we raise the value at $v$ to
+$\max\{f(v),1,p-1\}$. The new broadcast is dominating in $G-e$, and its weight is at most $b+\max\{1,p-1\}$. Since $p\le
+f(x)\le b$, this proves the bound.
+
+(b) Let $b=\gamma_b(G+xv)$. By (a) we have $c\le b+\max\{1,b-1\}$. If $b=1$, then $c\le2$ and $c-b\le1$. If $b\ge2$, then
+$c\le2b-1$, and $c-b\le c-\frac{c+1}2=\frac{c-1}2$.
+\end{proof}
+
+\begin{proof}[Proof of equality]
+For $b=1$ in (a) and $c=2$ in (b) we take a cycle $C_4$ and one of its diagonals. The cycle has $\gamma_b=2$, and with the
+diagonal it has $\gamma_b=1$.
+
+Let $1\le s<b$. We define a tree $H$, see Figure~\ref{fig:broadcast}. It has two special vertices $x$ and $v$. At $x$ there
+begin $b+1$ paths, which have no other vertices in common. We call them $P_1,\dots,P_b$ and $P$. The path $P_i$ has length
+$i$, and $P$ has length $b$. In the same way there begin at $v$ paths $P'_1,\dots,P'_s$ with lengths $1,\dots,s$ and a path
+$P'$ of length $s$. Finally, the end of $P$ is joined to the end of $P'$ by an edge. So the distance of $x$ and $v$ in $H$ is
+$b+s+1$. Let $G=H+xv$. We show that
+\begin{equation}\label{eq:spiders}
+  \gamma_b(G)=b\qquad\text{and}\qquad\gamma_b(H)=b+s .
+\end{equation}
+With $s=b-1$ the edge $xv$ of $G$ gives equality in (a). For (b) let $c\ge3$, $s=\lfloor(c-1)/2\rfloor$ and $b=c-s$. Then
+$1\le s<b$, and $\gamma_b(H)-\gamma_b(H+xv)=s$.
+
+In $G$ every vertex has distance at most $b$ from $x$, because $1+s\le b$. In $H$ every vertex hears $x$ or $v$ if $f(x)=b$
+and $f(v)=s$. So the numbers in \eqref{eq:spiders} are upper bounds. For the lower bounds we use multipackings. A set $M$ of
+vertices is a \emph{multipacking} if for every vertex $w$ and every integer $r\ge1$ at most $r$ elements of $M$ have distance
+at most $r$ from $w$. Every dominating broadcast $f$ has at least the weight $|M|$, because at most $f(x)$ elements of $M$
+hear $x$ (see \cite{BBF}). Let $m_i$ be the end of $P_i$ and $m'_i$ the end of $P'_i$. We claim that $\{m_1,\dots,m_b\}$ is a
+multipacking in $G$ and that $\{m_1,\dots,m_b,m'_1,\dots,m'_s\}$ is a multipacking in $H$.
+
+Let $w$ be a vertex and $r\ge1$, and let $n$ be the number of the $m_i$ with distance at most $r$ from $w$. Let $t$ be the
+distance of $w$ and $x$. Every path from $w$ to $m_i$ contains $x$, unless $w\ne x$ lies on $P_i$. So the distance is $t+i$,
+with at most one exception, which can occur only if $t\ge1$. If $t=0$, then $n\le r$. If $t\ge1$, then
+$n\le\max\{r-t,0\}+1\le r$. This proves the claim for $G$.
+
+In $H$ let $t'$ be the distance of $w$ and $v$, and let $n'$ be the number of the $m'_i$ with distance at most $r$ from $w$.
+As before, $n\le r$ and $n'\le r$. We have to show that $n+n'\le r$. First let $w\ne x$ lie on one of the paths $P_i$. Then
+$t'=t+b+s+1$. If $r\le t'$, then $n'=0$. If $r>t'$, then $n+n'\le b+s<r$. If $w\ne v$ lies on one of the paths $P'_i$, the
+argument is the same. In all other cases $w$ lies on the path from $x$ to $v$, so that $t+t'=b+s+1$, and we have
+$n\le\max\{r-t,0\}$ and $n'\le\max\{r-t',0\}$. If $n=0$ or $n'=0$, we are done. Otherwise $n+n'\le2r-(b+s+1)$. This is at
+most $r$ if $r\le b+s+1$, and for larger $r$ we have $n+n'\le b+s<r$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+\draw (0,0) -- (6,0);
+\draw (0,0) -- (-0.7,0.75);
+\draw (0,0) -- (-2,0);
+\draw (0,0) -- (-1.8,-1.35);
+\draw (6,0) -- (6.7,0.75);
+\draw (6,0) -- (7.6,-0.9);
+\draw[dashed] (0,0) .. controls (1.5,1.15) and (4.5,1.15) .. (6,0);
+\fill (1,0) circle (1.8pt);
+\fill (2,0) circle (1.8pt);
+\fill (3,0) circle (1.8pt);
+\fill (4,0) circle (1.8pt);
+\fill (5,0) circle (1.8pt);
+\fill (-1,0) circle (1.8pt);
+\fill (-0.6,-0.45) circle (1.8pt);
+\fill (-1.2,-0.9) circle (1.8pt);
+\fill (6.8,-0.45) circle (1.8pt);
+\draw[fill=white] (0,0) circle (3.4pt);
+\draw[fill=white] (6,0) circle (3.4pt);
+\fill (-0.8,0.65) rectangle (-0.6,0.85);
+\fill (-2.1,-0.1) rectangle (-1.9,0.1);
+\fill (-1.9,-1.45) rectangle (-1.7,-1.25);
+\fill (6.6,0.65) rectangle (6.8,0.85);
+\fill (7.5,-1) rectangle (7.7,-0.8);
+\node at (0.1,-0.4) {$x$};
+\node at (5.9,-0.4) {$v$};
+\node at (-1.1,0.95) {$m_1$};
+\node at (-2.4,0.25) {$m_2$};
+\node at (-2.2,-1.45) {$m_3$};
+\node at (7.15,0.95) {$m'_1$};
+\node at (8.05,-0.95) {$m'_2$};
+\node at (1.5,-0.35) {$P$};
+\node at (4.55,-0.35) {$P'$};
+\end{tikzpicture}
+\caption{The tree $H$ for $b=3$ and $s=2$ with $\gamma_b(H)=5$. With the dashed edge $xv$ the value is $3$. The squares are the elements of the
+multipacking.}
+\label{fig:broadcast}
+\end{figure}
+
+\section{Tournaments}\label{sec:tournaments}
+
+\subsection*{Definitions}
+A \emph{tournament} $T$ has exactly one arc between any two vertices. If the arc goes from $u$ to $v$, we say that $u$
+\emph{beats} $v$ and write $u\to v$. A set of vertices is \emph{transitive} if its elements can be listed such that each of
+them beats all later ones. This is the case if and only if it contains no cyclic triple $u\to v\to w\to u$. Let $\TR(T)$ be
+the largest size of a transitive set, and $\tr(T)$ the least size of a transitive set that is not contained in a larger one.
+A set $S$ of vertices is \emph{dominating} if every vertex outside $S$ is beaten by an element of $S$. Let $\gamma(T)$ be the
+least and $\Gamma(T)$ the largest size of a minimal dominating set, that is, of a dominating set that contains no smaller
+one. A vertex $w$ is a \emph{private neighbor} of $s\in S$ if $w=s$ or $s\to w$, and if $w$ is not in $S\setminus\{s\}$ and
+is not beaten by an element of $S\setminus\{s\}$. A set $S$ is \emph{irredundant} if each of its elements has a private
+neighbor. A dominating set is minimal if and only if it is irredundant. Let $\ir(T)$ be the least size of an irredundant set
+that is not contained in a larger one. All these numbers are studied by Reid, McRae, S. M. Hedetniemi and S. T. Hedetniemi in
+\cite{RMHH}. For a prime $q\equiv3$ modulo $4$ the \emph{quadratic residue tournament} $\QR_q$ has the vertices
+$0,1,\dots,q-1$, and $i$ beats $i+a$ modulo $q$ for every nonzero square $a$ modulo $q$. In $\QR_7$ vertex $i$ beats $i+1$,
+$i+2$ and $i+4$.
+
+\subsection*{Problem 8}
+For transitive tournaments $\Gamma(T)=1$ and $\TR(T)$ is the number of vertices. Problem 8 of \cite[p.~171]{RMHH} asks
+whether there is a tournament with $\TR(T)<\Gamma(T)$.
+
+\begin{theorem}\label{thm:tournaments}
+There is a tournament $T$ with $n$ vertices and $\TR(T)<\Gamma(T)$ if and only if $n\ge14$.
+\end{theorem}
+
+For large $n$ such tournaments are easy to find with the construction below. The number $14$ comes from the next lemma, which is
+false for seven vertices, as $A=B=\QR_7$ shows.
+
+\begin{lemma}\label{lem:split}
+Let $A$ and $B$ be two tournaments with the same vertex set $I$, and let $|I|\le6$. Then $I$ is the union of two disjoint
+sets $X$ and $Y$ such that $X$ is transitive in $A$ and $Y$ is transitive in $B$.
+\end{lemma}
+
+\begin{proof}
+We can add vertices with arbitrary arcs, so let $|I|=6$. In a transitive set with three elements exactly one element beats
+the other two. So if the vertices beat $d_1,\dots,d_6$ others in $A$, then $A$ has $\sum_id_i(d_i-1)/2$ transitive triples.
+We have $d(d-1)/2\ge2d-3$ for every integer $d$, because $(d-2)(d-3)\ge0$. Since $\sum_id_i=15$, at least
+$2\cdot15-6\cdot3=12$ of the $20$ triples are transitive in $A$. In the same way at least $12$ triples are transitive in $B$,
+so there are at least $12$ triples whose complement is transitive in $B$. As $12+12>20$, there is a triple $X$ that is
+transitive in $A$ and whose complement $Y$ is transitive in $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tournaments}, necessity]
+Let $T$ be a tournament with $n$ vertices, and let $S$ be a minimal dominating set with $\Gamma(T)$ elements. Every $s\in S$
+has a private neighbor. This is $s$ itself or a vertex outside $S$. If $s$ is a private neighbor of itself, then $s$ beats
+all other elements of $S$. So there is at most one such element. If there is one, we call it $z$ and put
+$S'=S\setminus\{z\}$. Otherwise we put $S'=S$.
+
+For every $s\in S'$ we choose a private neighbor $p(s)$. It lies outside $S$. We have $s\to p(s)$, and $p(s)$ beats all other
+elements of $S$, because it is not beaten by them. In particular, different $s$ have different $p(s)$, and
+\[
+  n\ge|S|+|S'|\ge2\,|S'| .
+\]
+If $|S'|\ge7$, then $n\ge14$. So let $|S'|\le6$. We show that $\TR(T)\ge\Gamma(T)$.
+
+We apply Lemma~\ref{lem:split} to $I=S'$, where $A$ is the tournament that $T$ induces on $S'$, and $s$ beats $s'$ in $B$ if
+$p(s)\to p(s')$ in $T$. This gives a partition of $S'$ into two sets $X$ and $Y$ such that $X$ and $p(Y)=\{p(s):s\in Y\}$ are
+transitive in $T$. Every element of $p(Y)$ beats every element of $X$, because $X$ and $Y$ are disjoint. Moreover, if $z$
+exists, then every element of $p(Y)$ beats $z$, and $z$ beats every element of $X$. So if we list first the elements of
+$p(Y)$, then $z$ if it exists, and then the elements of $X$, every element beats all later ones. This transitive set has
+$|Y|+|S\setminus S'|+|X|=|S|=\Gamma(T)$ elements.
+\end{proof}
+
+For the other direction we use the following construction. For transitive $A$ it is an example in \cite[p.~169]{RMHH}. Let
+$A$ be a tournament with $m$ vertices. The tournament $T(A)$ has two vertices $s_i$ and $p_i$ for every vertex $i$ of $A$,
+see Figure~\ref{fig:tournament}. If $i\to j$ in $A$, then $s_i\to s_j$ and $p_i\to p_j$. Moreover $s_i\to p_i$, but $p_i\to
+s_j$ for all $j\ne i$. The tournament $T^*(A)$ has one more vertex $z$, which is beaten by all $p_i$ and beats all $s_i$.
+
+In $T(A)$ the set $S$ of all $s_i$ is dominating, and $p_i$ is a private neighbor of $s_i$. So $S$ is a minimal dominating
+set. In $T^*(A)$ the set $S\cup\{z\}$ is a minimal dominating set for the same reason, and $z$ is its own private neighbor. A
+transitive set of $T(A)$ consists of at most $\TR(A)$ vertices $s_i$ and at most $\TR(A)$ vertices $p_i$. Hence
+\begin{equation}\label{eq:double}
+\begin{aligned}
+  \Gamma(T(A))&\ge m,&\qquad\TR(T(A))&\le2\TR(A),\\
+  \Gamma(T^*(A))&\ge m+1,&\TR(T^*(A))&\le\TR(T(A))+1 .
+\end{aligned}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.95]
+\node[num] (q0) at (0,1.7) {$0$};
+\node[num] (q1) at (1.33,1.06) {$1$};
+\node[num] (q2) at (1.66,-0.38) {$2$};
+\node[num] (q3) at (0.74,-1.53) {$3$};
+\node[num] (q4) at (-0.74,-1.53) {$4$};
+\node[num] (q5) at (-1.66,-0.38) {$5$};
+\node[num] (q6) at (-1.33,1.06) {$6$};
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,5/6,6/0,0/2,1/3,2/4,3/5,4/6,5/0,6/1,0/4,1/5,2/6,3/0,4/1,5/2,6/3}
+  \draw[->] (q\a) -- (q\b);
+\draw[rounded corners,dashed] (3.3,0.45) rectangle (10.1,1.35);
+\draw[rounded corners,dashed] (3.3,-1.35) rectangle (10.1,-0.45);
+\foreach \i in {0,1,2,3,4,5,6}
+{
+  \node[num] (s\i) at (3.8+0.97*\i,0.9) {$s_\i$};
+  \node[num] (p\i) at (3.8+0.97*\i,-0.9) {$p_\i$};
+  \draw[->] (s\i) -- (p\i);
+}
+\draw[->,thick] (10.1,-0.9) .. controls (11.1,-0.6) and (11.1,0.6) .. (10.1,0.9);
+\node at (11.85,0.2) {all other};
+\node at (11.85,-0.2) {arcs};
+\node at (6.7,1.75) {$\QR_7$};
+\node at (6.7,-1.75) {$\QR_7$};
+\end{tikzpicture}
+\caption{Left: the tournament $\QR_7$. Right: the tournament $T(\QR_7)$ with $14$ vertices, $\TR=6$ and $\Gamma=7$. Each box contains a copy of $\QR_7$,
+and $p_i$ beats $s_j$ for all $j\ne i$.}
+\label{fig:tournament}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tournaments}, sufficiency]
+Every $n\ge14$ is the order of $T(A)$ or of $T^*(A)$ for a tournament $A$ with $m=\lfloor n/2\rfloor\ge7$ vertices. By
+\eqref{eq:double} it is enough that
+\begin{equation}\label{eq:half}
+  2\TR(A)<m .
+\end{equation}
+
+\emph{The case $m=7$.} Let $A=\QR_7$. The vertices that are beaten by $i$ are $i+1$, $i+2$ and $i+4$, and these form a cyclic
+triple $i+1\to i+2\to i+4\to i+1$. In a transitive set with four elements the first one would beat a transitive triple. So
+$\TR(\QR_7)=3$, and \eqref{eq:half} holds.
+
+\emph{The case $m\ge9$.} Let $g(m)$ be the least value of $\TR(A)$ for tournaments $A$ with $m$ vertices. Reid and Parker
+\cite{RP} found a tournament with $13$ vertices and $\TR=4$: vertex $i$ beats $i+1$, $i+2$, $i+3$, $i+5$, $i+6$ and $i+9$
+modulo $13$. Any $m\le13$ of its vertices show that $g(m)\le4$. This is less than $m/2$ for $9\le m\le13$. If we take two
+tournaments and let every vertex of the first one beat every vertex of the second one, we see that $g(m+m')\le g(m)+g(m')$.
+So $g(14)\le2g(7)\le6<7$ and $g(15)\le g(8)+g(7)\le4+3<\frac{15}2$. For $m\ge16$ we use induction: $g(m)\le
+g(m-7)+3<\frac{m-7}2+\frac72=\frac m2$.
+
+\emph{The case $m=8$.} Now \eqref{eq:half} is impossible, because every tournament with eight vertices has a transitive set
+with four elements. Let $A$ consist of $\QR_7$ and of a vertex $\infty$ that is beaten by all others. Then $\TR(A)=4$, and
+every transitive set of $A$ with four elements contains $\infty$. Suppose that $T(A)$ has a transitive set $U$ with eight
+elements. Then $U$ contains four of the vertices $s_i$ and four of the vertices $p_i$. So $U$ contains $s_\infty$, $p_\infty$
+and some $s_i$ with $i\ne\infty$. But $s_i\to s_\infty\to p_\infty\to s_i$ is a cyclic triple. Hence $\TR(T(A))\le7$ and
+$\TR(T^*(A))\le8$, while $\Gamma(T(A))\ge8$ and $\Gamma(T^*(A))\ge9$.
+\end{proof}
+
+\begin{remark}
+(i) All such tournaments with $14$ vertices have $\Gamma(T)=7$ and $\TR(T)=6$. Indeed, $S=S'$ has seven elements in this
+case, and Lemma~\ref{lem:split} for six of them gives $\TR(T)\ge6$.
+
+(ii) The difference and even the quotient of $\Gamma(T)$ and $\TR(T)$ can be arbitrarily large. Let $A_1=\QR_7$, and let
+$A_{r+1}$ be obtained from $\QR_7$ by replacing every vertex by a copy of $A_r$. A transitive set of $A_{r+1}$ meets at most
+three of the seven copies. So $A_r$ has $7^r$ vertices and $\TR(A_r)\le3^r$, and \eqref{eq:double} gives
+$\Gamma(T(A_r))\ge7^r$ and $\TR(T(A_r))\le2\cdot3^r$.
+\end{remark}
+
+\subsection*{Problems 6, 7 and 4}
+Problems 6 and 7 of \cite[p.~171]{RMHH} ask whether $\tr(T)-\gamma(T)$ and $\TR(T)-\tr(T)$ can be arbitrarily large. Both
+answers are yes, and they are easy. A transitive tournament with $n$ vertices has $\tr(T)=n$ and $\gamma(T)=1$, which settles
+Problem 6. There are also strongly connected examples for both problems. Let $A$, $B$ and $C$ be disjoint transitive
+tournaments, and let every vertex of $A$ beat every vertex of $B$, every vertex of $B$ beat every vertex of $C$, and every
+vertex of $C$ beat every vertex of $A$, see Figure~\ref{fig:blocks}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.95]
+\node[circle,draw,minimum size=28pt,inner sep=0pt] (a) at (0,1.5) {$n$};
+\node[circle,draw,minimum size=28pt,inner sep=0pt] (b) at (1.6,-0.4) {$n$};
+\node[circle,draw,minimum size=28pt,inner sep=0pt] (c) at (-1.6,-0.4) {$n$};
+\draw[->,thick] (a) -- (b);
+\draw[->,thick] (b) -- (c);
+\draw[->,thick] (c) -- (a);
+\node at (0.95,1.7) {$A$};
+\node at (2.5,-0.4) {$B$};
+\node at (-2.5,-0.4) {$C$};
+\node[circle,draw,minimum size=28pt,inner sep=0pt] (aa) at (6.5,1.5) {$n$};
+\node[circle,draw,minimum size=14pt,inner sep=0pt] (bb) at (8.1,-0.4) {$1$};
+\node[circle,draw,minimum size=14pt,inner sep=0pt] (cc) at (4.9,-0.4) {$1$};
+\draw[->,thick] (aa) -- (bb);
+\draw[->,thick] (bb) -- (cc);
+\draw[->,thick] (cc) -- (aa);
+\node at (7.45,1.7) {$A$};
+\node at (8.7,-0.4) {$B$};
+\node at (4.3,-0.4) {$C$};
+\end{tikzpicture}
+\caption{Tournaments made of three transitive blocks with the given numbers of vertices. Left: $\tr=\TR=2n$ and $\gamma=2$. Right: $\tr=2$ and $\TR=n+1$.}
+\label{fig:blocks}
+\end{figure}
+
+A transitive set cannot meet all three blocks, and the union of two blocks is transitive. So the maximal transitive sets are
+the unions of two blocks. If all blocks have $n$ vertices, then $\tr(T)=\TR(T)=2n$. No vertex beats all others, but the first
+vertices of $A$ and $C$ together form a dominating set. So $\gamma(T)=2$. If $A$ has $n$ vertices and $B$ and $C$ have one
+vertex each, then $\tr(T)=2$ and $\TR(T)=n+1$. Tournaments with two such additional vertices already occur in a paper of Moon
+\cite{Moon} from 1971, who counted maximal transitive subtournaments.
+
+Problem 4 of \cite[p.~170]{RMHH} asks for the least numbers of vertices of tournaments with $\ir(T)=4$ and with $\ir(T)=5$.
+The first number is $19$, and both halves of the proof are in \cite{RMHH}. We have $\ir(T)\le\gamma(T)$ by \cite[Corollary
+2]{RMHH}, and $\gamma(T)\le3$ for all tournaments with fewer than $19$ vertices by \cite[Theorem 5]{RMHH}. On the other hand,
+$\ir(\QR_{19})=4$ is stated in \cite[p.~168]{RMHH}, and our programs confirm it. The second number is not known. It is at
+least $48$ because of \cite[Corollary 7]{RMHH}, and at most $67$, because a computation gives $\ir(\QR_{67})=5$.
+
+\section{Programs}\label{sec:programs}
+
+Three statements in this paper rest on a computation: that the two examples in Section~\ref{sec:unfolding} are the only ones
+of their size, the result of the search in Remark~\ref{rem:hereditary}, and the equations $\ir(\QR_{19})=4$ and
+$\ir(\QR_{67})=5$ at the end of Section~\ref{sec:tournaments}.
+
+The Python programs \file{verify.py} and \file{second\_check.py} check the examples and the theorems on small cases. They
+need no other packages and less than a minute each, and they share no code. The first one works from the definitions and
+tries all sets, all functions with small values or all small graphs. The second one carries out the steps of the proofs for
+many graphs and tournaments. Both read the examples from the file \file{examples.json}.
+
+The program \file{unfolding\_search.c} makes the two searches in Section~\ref{sec:unfolding}. It reads a list of graphs, for
+example from the program \file{geng} of McKay and Piperno \cite{MP}. Among the $261080$ connected graphs with nine vertices
+there are $10601$ all of whose induced subgraphs are unfolding, and all of these are strong unfolding. By a theorem of Abdi
+and Schwarcz \cite[Theorem 1]{AS} it is enough to test finitely many vectors $x$ for every graph.
+
+\section{What stays open}\label{sec:open}
+
+Problem $1'$ of \cite{KMMP} is open, see Remark~\ref{rem:hereditary}. So are the second half of Problem 4 and Problem 5 of
+\cite{RMHH}: the least orders of tournaments with $\ir(T)=5$ and with $\gamma(T)=5$ lie between $48$ and $67$. We do not know
+which connected digraphs satisfy $\pack(D)=\frac43\dom(D)$. For broadcasts one can also ask how much an edge can change
+$\gamma_b$ in a graph with $n$ vertices. A path with $n=4q+1$ vertices has $\gamma_b=\lceil n/3\rceil$. If we join its
+vertices number $q+1$ and $3q+1$, the first of them has distance at most $q+1$ from all others. So the change can be at least
+$n/12-1$.
+
+\section*{Acknowledgments}
+
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full
+responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AS}
+A. Abdi and T. Schwarcz, Testing the max-flow min-cut property and the replication conjecture, preprint, version 2, 2026.
+\href{https://arxiv.org/abs/2606.16543v2}{arXiv:2606.16543v2}.
+
+\bibitem{BBF}
+L. Beaudou, R. C. Brewster, and F. Foucaud, Broadcast domination and multipacking: bounds and the integrality gap,
+\emph{Australas. J. Combin.} \textbf{74} (2019), 86-97. \href{https://arxiv.org/abs/1803.02550}{arXiv:1803.02550}.
+
+\bibitem{KMSP}
+W. F. Klostermeyer, G. MacGillivray, S. Mohammadian Semnani, and F. Piri, Efficient $(j,k)$-dominating functions,
+\emph{Discuss. Math. Graph Theory} \textbf{43} (2023), 115-135.
+\href{https://doi.org/10.7151/dmgt.2355}{doi:10.7151/dmgt.2355}.
+
+\bibitem{KMMP}
+J. Kratochv\'il, P. Manuel, M. Miller, and A. Proskurowski, Disjoint and unfolding domination in graphs, \emph{Australas. J.
+Combin.} \textbf{18} (1998), 277-292. \url{https://ajc.maths.uq.edu.au/pdf/18/ocr-ajc-v18-p277.pdf}.
+
+\bibitem{MP}
+B. D. McKay and A. Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} \textbf{60} (2014), 94-112.
+\href{https://arxiv.org/abs/1301.1493}{arXiv:1301.1493}.
+
+\bibitem{MS}
+D. A. Mojdeh and B. Samadi, Total $2$-domination number in digraphs and its dual parameter, \emph{Discuss. Math. Graph
+Theory} \textbf{43} (2023), 587-606. \href{https://doi.org/10.7151/dmgt.2387}{doi:10.7151/dmgt.2387},
+\href{https://arxiv.org/abs/1907.10137}{arXiv:1907.10137}.
+
+\bibitem{Moon}
+J. W. Moon, On maximal transitive subtournaments, \emph{Proc. Edinb. Math. Soc. (2)} \textbf{17} (1971), 345-349.
+\href{https://doi.org/10.1017/S0013091500009639}{doi:10.1017/S0013091500009639}.
+
+\bibitem{RMHH}
+K. B. Reid, A. A. McRae, S. M. Hedetniemi, and S. T. Hedetniemi, Domination and irredundance in tournaments, \emph{Australas.
+J. Combin.} \textbf{29} (2004), 157-172. \url{https://ajc.maths.uq.edu.au/pdf/29/ajc_v29_p157.pdf}.
+
+\bibitem{RP}
+K. B. Reid and E. T. Parker, Disproof of a conjecture of Erd\H{o}s and Moser on tournaments, \emph{J. Combin. Theory}
+\textbf{9} (1970), 225-238. \href{https://doi.org/10.1016/S0021-9800(70)80061-8}{doi:10.1016/S0021-9800(70)80061-8}.
+
+\bibitem{RS}
+R. R. Rubalcaba and P. J. Slater, Efficient $(j,k)$-domination, \emph{Discuss. Math. Graph Theory} \textbf{27} (2007),
+409-423. \href{https://doi.org/10.7151/dmgt.1371}{doi:10.7151/dmgt.1371}.
+
+\bibitem{SK}
+J. Sen and S. R. Kola, Critical aspects in broadcast domination, \emph{Discuss. Math. Graph Theory} \textbf{44} (2024),
+1485-1512. \href{https://doi.org/10.7151/dmgt.2506}{doi:10.7151/dmgt.2506}.
+
+\end{thebibliography}
+
+\end{document}
