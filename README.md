@@ -54,7 +54,7 @@ with at most 5 points.
     python3 second_check.py
 
 This takes less than a minute, too. It shares no code with the first program and follows the proofs, also for larger
-examples. Both programs run on GitHub after every change. They only cover small cases. That the statements hold in
+examples. They only cover small cases. That the statements hold in
 general rests on the proofs, which do not use them.
 
 [unfolding_search.c](unfolding_search.c) is a search for the question that stays open in [1], see below. It needs a
