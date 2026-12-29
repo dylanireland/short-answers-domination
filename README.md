@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10697](https://hexagonmath.org/2612.10697).
 
 A graph is a set of points, some of which are joined by lines. A set of points dominates the graph if every
 other point is joined to a point of the set. Think of watch towers: every place has a tower or lies next to
