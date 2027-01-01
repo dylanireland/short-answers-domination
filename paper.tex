@@ -185,6 +185,63 @@ Conforti and Cornu\'ejols (see \cite{AS}) the weights $0$, $1$ and $\infty$ are 
 the multiplicity $x(w)=k$ plays the role of the weight $\infty$.
 \end{remark}
 
+Two partial results on Problem $1'$ follow. We call a graph \emph{hereditary unfolding} if all its induced subgraphs are
+unfolding. Problem $1'$ asks whether all these graphs are strong unfolding. The first result says that a counterexample needs
+$k\ge3$ in \eqref{eq:fold}.
+
+\begin{proposition}\label{prop:two}
+Let $G$ be a hereditary unfolding graph, and let $x$ satisfy \eqref{eq:fold} with $k=2$. Then there are two dominating sets such that
+every vertex $v$ lies in at most $x(v)$ of them.
+\end{proposition}
+
+\begin{proof}
+Let $U=\{v:x(v)\ge2\}$ and $T=\{v:x(v)=1\}$, and let $R$ be the set of the vertices that are not in $U$ and have no neighbor in $U$. For
+$v\in R$ the set $N[v]$ does not meet $U$, so $|N[v]\cap T|=x(N[v])\ge2$. Let $U_1$ be the set of the vertices in $U$ that have a
+neighbor in $T\cup U$. Put $C=T\cup U_1$, and let $J$ be the subgraph of $G$ induced by $W=R\cup T\cup U_1$. If $W$ is empty, then
+$U$ dominates $G$, and we take $U$ twice. Let $W$ be nonempty.
+
+We claim that $C$ is a $2$-fold dominating set of $J$. Let $v\in W$. If $v\in R$, then $N[v]$ contains two elements of $T$. If
+$v\in T\setminus R$, then $v$ has a neighbor $u\in U$. Since $u$ has the neighbor $v\in T$, it lies in $U_1$, and $v,u$ are two elements of
+$C$. If $v\in U_1$, then $v$ has a neighbor $y\in T\cup U$. If $y\in U$, then $y\in U_1$, because $v\in U$ is a neighbor of $y$. So $v,y$ are
+two elements of $C$.
+
+Since $J$ is unfolding, $C$ is the union of two disjoint dominating sets $A_1,A_2$ of $J$. Let $D_i=(A_i\cap T)\cup U$. All vertices
+outside $R$ are dominated by $U$. For $v\in R$ the set $A_i$ contains an element of $N[v]$. It is not in $U$, so it lies in $A_i\cap T$.
+Hence $D_1$ and $D_2$ are dominating sets of $G$. A vertex in $T$ lies in at most one of them, and a vertex outside $T\cup U$ in none.
+\end{proof}
+
+Two vertices $u,u'$ are \emph{true twins} if $N[u]=N[u']$. To add a true twin of $u$ to a graph means to add a new vertex that is joined to
+$u$ and to all neighbors of $u$. For clutters it is well known that a property that is kept by minors and by the replication of
+elements leads to the max-flow min-cut property, and this is the background of the replication conjecture. The next statement
+is a form of this for hereditary unfolding graphs.
+
+\begin{proposition}\label{prop:twins}
+Every hereditary unfolding graph is strong unfolding if and only if the class of the hereditary unfolding graphs is closed under adding
+a true twin.
+\end{proposition}
+
+\begin{proof}
+Suppose that all hereditary unfolding graphs are strong unfolding. Let $G$ be one of them, and let $G'$ arise from $G$ by adding a true
+twin $u'$ of a vertex $u$. We have to show that every induced subgraph $J'$ of $G'$ is unfolding. If $J'$ does not contain both $u$ and $u'$,
+then it is isomorphic to an induced subgraph of $G$. Let $u,u'\in J'$ and $J=J'-u'$. Then $J$ is an induced subgraph of $G$, hence
+hereditary unfolding and by assumption strong unfolding. Let $C$ be a $k$-fold dominating set of $J'$. For the vertices $v$ of $J$ let
+$x(u)=|C\cap\{u,u'\}|$, and for $v\ne u$ let $x(v)=1$ if $v\in C$ and $x(v)=0$ otherwise. A vertex $v$ of $J$ is in $N[u']$ if and only if it
+is in $N[u]$. So \eqref{eq:fold} holds in $J$, and there are dominating sets $D_1,\dots,D_k$ of $J$ such that every $v$ lies in at
+most $x(v)$ of them. If $u$ lies in two of them, then we replace $u$ by $u'$ in one of these. If $u$ lies in exactly one of them and
+$u\notin C$, then $u'\in C$, and we replace $u$ by $u'$ there. Now the sets are disjoint subsets of $C$. They are dominating sets of $J'$, since $u$
+and $u'$ have the same closed neighborhood. We add the remaining elements of $C$ to one of them. So $J'$ is unfolding.
+
+Conversely, suppose that the class is closed under adding a true twin. Let $G$ be in the class, and let $x$ satisfy \eqref{eq:fold}. We add
+true twins until every vertex $v$ is replaced by a clique $B_v$ with $\max\{x(v),1\}$ vertices. The resulting graph $G^*$ is in the class.
+Let $C$ contain exactly $x(v)$ vertices of $B_v$ for every $v$. The closed neighborhood of a vertex in $B_v$ is the union of the sets
+$B_t$ with $t\in N[v]$, so it contains $x(N[v])\ge k$ elements of $C$. Since $G^*$ is unfolding, $C$ is the union of $k$ disjoint
+dominating sets $C_1,\dots,C_k$ of $G^*$. Let $D_i$ be the set of all $v$ for which $B_v$ meets $C_i$. Then $v$ lies in at most $x(v)$ of the sets
+$D_i$. Each $D_i$ dominates $G$: for a vertex $v$ of $G$ the set $C_i$ contains an element of the closed neighborhood of a vertex in $B_v$, and this
+element lies in some $B_t$ with $t\in N[v]$.
+\end{proof}
+
+We do not know whether the class is closed under adding a true twin, and so Problem $1'$ stays open.
+
 \section{Total 2-limited packings in digraphs}\label{sec:packing}
 
 \subsection*{The question}
@@ -746,7 +803,7 @@ and Schwarcz \cite[Theorem 1]{AS} it is enough to test finitely many vectors $x$
 
 \section{What stays open}\label{sec:open}
 
-Problem $1'$ of \cite{KMMP} is open, see Remark~\ref{rem:hereditary}. So are the second half of Problem 4 and Problem 5 of
+Problem $1'$ of \cite{KMMP} is open, see Remark~\ref{rem:hereditary} and Propositions~\ref{prop:two} and~\ref{prop:twins}. So are the second half of Problem 4 and Problem 5 of
 \cite{RMHH}: the least orders of tournaments with $\ir(T)=5$ and with $\gamma(T)=5$ lie between $48$ and $67$. We do not know
 which connected digraphs satisfy $\pack(D)=\frac43\dom(D)$. For broadcasts one can also ask how much an edge can change
 $\gamma_b$ in a graph with $n$ vertices. A path with $n=4q+1$ vertices has $\gamma_b=\lceil n/3\rceil$. If we join its

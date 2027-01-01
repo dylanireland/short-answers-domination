@@ -69,7 +69,8 @@ test. All of them are strong unfolding, 10287 by a theorem of [1] and the other 
 ## What stays open
 
 - Problem 1' of [1] is Problem 1 for graphs in which not only the whole graph but every part of it is unfolding. There
-  is no counterexample with at most 9 points.
+  is no counterexample with at most 9 points. The paper proves the case of two dominating sets, and that the answer is yes exactly if doubling
+  a point (the copy is joined to the point and to its neighbors) never leads out of this class of graphs.
 - How much can one line change the cost of a broadcast in a graph with n points?
 - The second half of Problem 4 and Problem 5 of [5]. The two numbers lie between 48 and 67.
 
